@@ -1,0 +1,112 @@
+<!-- 统计分析看板 -->
+<div class="page-header">
+  <h5><i class="bi bi-pie-chart me-2"></i>统计分析看板</h5>
+</div>
+
+<!-- 概要卡片 -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3 col-lg-2">
+    <div class="card stat-card p-3">
+      <div class="label">风险点总数</div>
+      <div class="value" id="dashPoints">0</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3 col-lg-2">
+    <div class="card stat-card p-3">
+      <div class="label">危险源总数</div>
+      <div class="value" id="dashSources">0</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3 col-lg-2">
+    <div class="card stat-card p-3">
+      <div class="label">隐患总数</div>
+      <div class="value" id="dashInspections">0</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3 col-lg-2">
+    <div class="card stat-card blue p-3">
+      <div class="label">隐患闭环率</div>
+      <div class="value" id="dashClosedRate">0%</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3 col-lg-2">
+    <div class="card stat-card p-3">
+      <div class="label">管控措施数</div>
+      <div class="value" id="dashMeasures">0</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3 col-lg-2">
+    <div class="card stat-card p-3">
+      <div class="label">措施落实率</div>
+      <div class="value" id="dashMeasureRate">0%</div>
+    </div>
+  </div>
+</div>
+
+<!-- 风险等级分布 -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card stat-card red p-3">
+      <div class="label">重大风险</div>
+      <div class="value" id="dashRed">0</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card orange p-3">
+      <div class="label">较大风险</div>
+      <div class="value" id="dashOrange">0</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card yellow p-3">
+      <div class="label">一般风险</div>
+      <div class="value" id="dashYellow">0</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card blue p-3">
+      <div class="label">低风险</div>
+      <div class="value" id="dashBlue">0</div>
+    </div>
+  </div>
+</div>
+
+<!-- 图表区 -->
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="page-section">
+      <h6 class="mb-3">风险等级分布</h6>
+      <canvas id="dashRiskPie" height="250"></canvas>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="page-section">
+      <h6 class="mb-3">隐患状态分布</h6>
+      <canvas id="dashStatusPie" height="250"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="page-section">
+      <h6 class="mb-3">隐患月度趋势（近12个月）</h6>
+      <canvas id="dashTrendChart" height="250"></canvas>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="page-section">
+      <h6 class="mb-3">管控措施层级分布</h6>
+      <canvas id="dashLevelChart" height="250"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12">
+    <div class="page-section">
+      <h6 class="mb-3">事故类型分布 TOP 10</h6>
+      <canvas id="dashAccidentChart" height="280"></canvas>
+    </div>
+  </div>
+</div>

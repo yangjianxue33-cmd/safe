@@ -1,0 +1,43 @@
+<!-- 预警中心 -->
+<div class="page-header">
+  <h5><i class="bi bi-bell me-2"></i>预警中心</h5>
+  <button class="btn btn-outline-success btn-sm" onclick="markAllRead()">
+    <i class="bi bi-check-all"></i> 全部标记已读
+  </button>
+</div>
+
+<!-- 统计卡片 -->
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="card stat-card p-3">
+      <div class="label">全部预警</div>
+      <div class="value" id="alertStatTotal">0</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card red p-3">
+      <div class="label">未读预警</div>
+      <div class="value" id="alertStatUnread">0</div>
+    </div>
+  </div>
+</div>
+
+<div class="page-section">
+  <div class="table-container">
+    <table id="alertTable" class="table table-hover">
+      <thead>
+        <tr>
+          <th style="width:100px">类型</th>
+          <th>标题</th>
+          <th>内容</th>
+          <th style="width:110px">时间</th>
+          <th style="width:80px">状态</th>
+          <th style="width:100px">操作</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <nav><ul id="alertPagination" class="pagination pagination-sm justify-content-end"></ul></nav>
+</div>

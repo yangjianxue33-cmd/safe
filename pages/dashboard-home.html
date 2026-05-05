@@ -1,0 +1,199 @@
+<!-- 首页仪表盘 -->
+<div class="page-header">
+  <h5><i class="bi bi-speedometer2 me-2"></i>安全概览</h5>
+  <span class="text-muted small">数据更新时间: <span id="updateTime"></span></span>
+</div>
+
+<!-- 预警横幅区域 -->
+<div id="alertBanner" class="alert alert-warning alert-banner d-none mb-3">
+  <i class="bi bi-exclamation-triangle-fill me-2"></i>
+  <span id="alertBannerText"></span>
+  <a href="#/alerts" class="alert-link ms-2">查看详情 →</a>
+</div>
+
+<!-- 统计卡片 -->
+<div class="row g-3 mb-4" id="statCards">
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="card stat-card p-3">
+      <div class="label">风险点总数</div>
+      <div class="value" id="statPoints">0</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="card stat-card p-3">
+      <div class="label">危险源总数</div>
+      <div class="value" id="statSources">0</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="card stat-card red p-3">
+      <div class="label">重大风险</div>
+      <div class="value" id="statRed">0</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="card stat-card orange p-3">
+      <div class="label">较大风险</div>
+      <div class="value" id="statOrange">0</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="card stat-card yellow p-3">
+      <div class="label">一般风险</div>
+      <div class="value" id="statYellow">0</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="card stat-card blue p-3">
+      <div class="label">低风险</div>
+      <div class="value" id="statBlue">0</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- 风险等级分布 -->
+  <div class="col-md-6">
+    <div class="page-section">
+      <h6 class="mb-3">风险等级分布</h6>
+      <canvas id="riskPieChart" height="260"></canvas>
+    </div>
+  </div>
+  <!-- 事故类型分布 -->
+  <div class="col-md-6">
+    <div class="page-section">
+      <h6 class="mb-3">事故类型分布 TOP 10</h6>
+      <canvas id="accidentBarChart" height="260"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- 最近隐患列表 -->
+<div class="page-section mt-3">
+  <h6 class="mb-3">最近隐患记录</h6>
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th>编号</th><th>标题</th><th>发现日期</th><th>等级</th><th>状态</th>
+        </tr>
+      </thead>
+      <tbody id="recentInspections"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+async function initDashboardHome() {
+  document.getElementById('updateTime').textContent = dayjs().format('YYYY-MM-DD HH:mm');
+
+  // 统计数据
+  const pointsCount = await db.hazardPoints.count();
+  const sources = await db.hazardSources.toArray();
+  const sourcesCount = sources.length;
+
+  let red = 0, orange = 0, yellow = 0, blue = 0;
+  const accidentTypeCount = {};
+
+  for (const s of sources) {
+    const assessments = await db.riskAssessments.where({ sourceId: s.id }).toArray();
+    if (assessments.length > 0) {
+      const latest = assessments[assessments.length - 1];
+      if (latest.riskLevel === '重大风险') red++;
+      else if (latest.riskLevel === '较大风险') orange++;
+      else if (latest.riskLevel === '一般风险') yellow++;
+      else if (latest.riskLevel === '低风险') blue++;
+
+      // 回写风险等级到危险源
+      if (s.riskLevel !== latest.riskLevel) {
+        await db.hazardSources.update(s.id, { riskLevel: latest.riskLevel });
+      }
+    }
+
+    if (s.accidentType) {
+      accidentTypeCount[s.accidentType] = (accidentTypeCount[s.accidentType] || 0) + 1;
+    }
+  }
+
+  document.getElementById('statPoints').textContent = pointsCount;
+  document.getElementById('statSources').textContent = sourcesCount;
+  document.getElementById('statRed').textContent = red;
+  document.getElementById('statOrange').textContent = orange;
+  document.getElementById('statYellow').textContent = yellow;
+  document.getElementById('statBlue').textContent = blue;
+
+  // 风险等级饼图
+  const pieCtx = document.getElementById('riskPieChart').getContext('2d');
+  new Chart(pieCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['重大风险', '较大风险', '一般风险', '低风险'],
+      datasets: [{
+        data: [red, orange, yellow, blue],
+        backgroundColor: ['#dc3545', '#fd7e14', '#ffc107', '#0d6efd']
+      }]
+    },
+    options: {
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+
+  // 事故类型柱状图
+  const sorted = Object.entries(accidentTypeCount)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10);
+  const barCtx = document.getElementById('accidentBarChart').getContext('2d');
+  new Chart(barCtx, {
+    type: 'bar',
+    data: {
+      labels: sorted.map(e => e[0]),
+      datasets: [{
+        label: '危险源数量',
+        data: sorted.map(e => e[1]),
+        backgroundColor: '#0d6efd'
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // 最近隐患
+  const records = await db.inspectionRecords
+    .orderBy('id')
+    .reverse()
+    .limit(5)
+    .toArray();
+
+  const tbody = document.getElementById('recentInspections');
+  if (records.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">暂无隐患记录</td></tr>';
+  } else {
+    const statusMap = {
+      'pending': '<span class="badge bg-secondary">待整改</span>',
+      'rectifying': '<span class="badge bg-warning text-dark">整改中</span>',
+      'pending_check': '<span class="badge bg-info">待验收</span>',
+      'done': '<span class="badge bg-success">已闭环</span>'
+    };
+    tbody.innerHTML = records.map(r => `
+      <tr>
+        <td>${escapeHtml(r.code || '-')}</td>
+        <td>${escapeHtml(r.title)}</td>
+        <td>${formatDate(r.findDate)}</td>
+        <td>${riskBadge(r.level)}</td>
+        <td>${statusMap[r.rectificationStatus] || '-'}</td>
+      </tr>
+    `).join('');
+  }
+
+  // 预警横幅
+  const overdueAlerts = await db.alerts.where({ isRead: 0 }).toArray();
+  const alertBanner = document.getElementById('alertBanner');
+  if (overdueAlerts.length > 0) {
+    alertBanner.classList.remove('d-none');
+    document.getElementById('alertBannerText').textContent =
+      `您有 ${overdueAlerts.length} 条未读预警信息`;
+  }
+}
+</script>

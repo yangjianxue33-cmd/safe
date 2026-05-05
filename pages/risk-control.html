@@ -1,0 +1,108 @@
+<!-- 风险管控 -->
+<div class="page-header">
+  <h5><i class="bi bi-shield me-2"></i>风险管控</h5>
+  <button class="btn btn-primary btn-sm" onclick="addMeasure()">
+    <i class="bi bi-plus-lg"></i> 新增管控措施
+  </button>
+</div>
+
+<div class="page-section">
+  <div class="search-bar">
+    <input type="text" id="controlKeyword" class="form-control form-control-sm" placeholder="搜索措施内容/责任人..." style="width:220px" oninput="searchControls()">
+    <select id="filterControlStatus" class="form-select form-select-sm" onchange="filterControls()">
+      <option value="">全部状态</option>
+    </select>
+    <select id="filterControlLevel" class="form-select form-select-sm" onchange="filterControls()">
+      <option value="">全部层级</option>
+    </select>
+  </div>
+
+  <div class="table-container">
+    <table id="controlTable" class="table table-hover">
+      <thead>
+        <tr>
+          <th>危险源编号</th><th>危险源</th><th>措施内容</th><th>措施类型</th><th>管控层级</th><th>责任人</th><th>状态</th><th style="width:100px">操作</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <nav><ul id="controlPagination" class="pagination pagination-sm justify-content-end"></ul></nav>
+</div>
+
+<!-- 管控措施 Modal -->
+<div class="modal fade" id="controlModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title" id="controlModalTitle">新增管控措施</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form onsubmit="saveMeasure(event)">
+        <div class="modal-body">
+          <input type="hidden" id="controlId">
+          <div class="mb-3">
+            <label class="form-label required">所属危险源</label>
+            <select id="controlSourceId" class="form-select" required>
+              <option value="">请选择危险源</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label required">措施内容</label>
+            <textarea id="controlContent" class="form-control" rows="3" required placeholder="描述具体管控措施..."></textarea>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">措施类型</label>
+              <select id="controlType" class="form-select">
+                <option value="">请选择</option>
+                <option value="engineering">工程技术措施</option>
+                <option value="management">管理措施</option>
+                <option value="training">教育培训</option>
+                <option value="ppe">个体防护</option>
+                <option value="emergency">应急处置</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">管控层级</label>
+              <select id="controlLevel" class="form-select">
+                <option value="">请选择</option>
+                <option value="公司级">公司级</option>
+                <option value="部门级">部门级</option>
+                <option value="班组级">班组级</option>
+                <option value="岗位级">岗位级</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">状态</label>
+              <select id="controlStatus" class="form-select">
+                <option value="pending">待实施</option>
+                <option value="doing">实施中</option>
+                <option value="done">已完成</option>
+              </select>
+            </div>
+          </div>
+          <div class="row g-3 mt-1">
+            <div class="col-md-4">
+              <label class="form-label">实施责任人</label>
+              <input type="text" id="controlPerson" class="form-control">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">计划完成日期</label>
+              <input type="date" id="controlPlanDate" class="form-control">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">实际完成日期</label>
+              <input type="date" id="controlFinishDate" class="form-control">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary btn-sm">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

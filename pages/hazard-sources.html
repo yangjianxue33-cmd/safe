@@ -1,0 +1,90 @@
+<!-- 危险源辨识 -->
+<div class="page-header">
+  <h5><i class="bi bi-exclamation-triangle me-2"></i>危险源辨识</h5>
+  <button class="btn btn-primary btn-sm" onclick="addSource()">
+    <i class="bi bi-plus-lg"></i> 新增危险源
+  </button>
+</div>
+
+<div class="page-section">
+  <!-- 搜索筛选栏 -->
+  <div class="search-bar">
+    <input type="text" id="sourcesKeyword" class="form-control form-control-sm" placeholder="搜索名称/编号..." style="width:200px" oninput="searchSources()">
+    <select id="filterSourcePoint" class="form-select form-select-sm" onchange="filterSources()">
+      <option value="">全部风险点</option>
+    </select>
+    <select id="filterAccidentType" class="form-select form-select-sm" onchange="filterSources()">
+      <option value="">全部事故类型</option>
+    </select>
+  </div>
+
+  <!-- 数据表格 -->
+  <div class="table-container">
+    <table id="sourcesTable" class="table table-hover">
+      <thead>
+        <tr>
+          <th>编号</th>
+          <th>名称</th>
+          <th>所属风险点</th>
+          <th>事故类型</th>
+          <th>风险等级</th>
+          <th>D值</th>
+          <th style="width:100px">操作</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- 分页 -->
+  <nav><ul id="sourcesPagination" class="pagination pagination-sm justify-content-end"></ul></nav>
+</div>
+
+<!-- 新增/编辑 Modal -->
+<div class="modal fade" id="sourceModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title" id="sourceModalTitle">新增危险源</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form onsubmit="saveSource(event)">
+        <div class="modal-body">
+          <input type="hidden" id="sourceId">
+          <div class="mb-3">
+            <label class="form-label required">编号</label>
+            <input type="text" id="sourceCode" class="form-control" readonly>
+          </div>
+          <div class="mb-3">
+            <label class="form-label required">名称</label>
+            <input type="text" id="sourceName" class="form-control" required placeholder="如：配电柜绝缘损坏">
+          </div>
+          <div class="mb-3">
+            <label class="form-label required">所属风险点</label>
+            <select id="sourcePointId" class="form-select" required>
+              <option value="">请选择风险点</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label required">可能导致的事故类型</label>
+            <select id="sourceAccidentType" class="form-select" required>
+              <option value="">请选择事故类型</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">触发因素</label>
+            <textarea id="sourceTrigger" class="form-control" rows="2" placeholder="描述可能导致事故的触发条件..."></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">现有管控措施</label>
+            <textarea id="sourceExistingMeasure" class="form-control" rows="2" placeholder="描述目前已有的安全措施..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary btn-sm">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

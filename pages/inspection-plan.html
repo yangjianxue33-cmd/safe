@@ -1,0 +1,89 @@
+<!-- 排查计划 -->
+<div class="page-header">
+  <h5><i class="bi bi-calendar-check me-2"></i>排查计划</h5>
+  <button class="btn btn-primary btn-sm" onclick="addPlan()">
+    <i class="bi bi-plus-lg"></i> 新增计划
+  </button>
+</div>
+
+<div class="page-section">
+  <div class="search-bar">
+    <input type="text" id="planKeyword" class="form-control form-control-sm" placeholder="搜索计划名称..." style="width:200px" oninput="searchPlans()">
+    <select id="filterPlanStatus" class="form-select form-select-sm" onchange="filterPlans()">
+      <option value="">全部状态</option>
+    </select>
+  </div>
+
+  <div class="table-container">
+    <table id="planTable" class="table table-hover">
+      <thead>
+        <tr>
+          <th>计划名称</th><th>排查范围</th><th>频次</th><th>排查人员</th><th>计划日期</th><th>状态</th><th style="width:100px">操作</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <nav><ul id="planPagination" class="pagination pagination-sm justify-content-end"></ul></nav>
+</div>
+
+<!-- 排查计划 Modal -->
+<div class="modal fade" id="planModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title" id="planModalTitle">新增排查计划</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form onsubmit="savePlan(event)">
+        <div class="modal-body">
+          <input type="hidden" id="planId">
+          <div class="mb-3">
+            <label class="form-label required">计划名称</label>
+            <input type="text" id="planName" class="form-control" required placeholder="如：2026年5月安全排查">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">排查范围</label>
+            <input type="text" id="planScope" class="form-control" placeholder="如：全厂区 / 生产车间A">
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">排查频次</label>
+              <select id="planFrequency" class="form-select">
+                <option value="">请选择</option>
+                <option value="daily">每日</option>
+                <option value="weekly">每周</option>
+                <option value="monthly">每月</option>
+                <option value="quarterly">每季</option>
+                <option value="yearly">每年</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">计划日期</label>
+              <input type="date" id="planDate" class="form-control">
+            </div>
+          </div>
+          <div class="row g-3 mt-1">
+            <div class="col-md-6">
+              <label class="form-label">排查人员</label>
+              <input type="text" id="planInspector" class="form-control" placeholder="排查人员姓名">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">状态</label>
+              <select id="planStatus" class="form-select">
+                <option value="active">进行中</option>
+                <option value="done">已完成</option>
+                <option value="overdue">已过期</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary btn-sm">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

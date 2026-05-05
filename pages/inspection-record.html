@@ -1,0 +1,215 @@
+<!-- 隐患台账 -->
+<div class="page-header">
+  <h5><i class="bi bi-clipboard-check me-2"></i>隐患台账</h5>
+  <button class="btn btn-primary btn-sm" onclick="addRecord()">
+    <i class="bi bi-plus-lg"></i> 新增隐患
+  </button>
+</div>
+
+<div class="page-section">
+  <div class="search-bar">
+    <input type="text" id="recordKeyword" class="form-control form-control-sm" placeholder="搜索标题/编号..." style="width:200px" oninput="searchRecords()">
+    <select id="filterRecordStatus" class="form-select form-select-sm" onchange="filterRecords()">
+      <option value="">全部状态</option>
+    </select>
+    <select id="filterRecordLevel" class="form-select form-select-sm" onchange="filterRecords()">
+      <option value="">全部等级</option>
+    </select>
+  </div>
+
+  <div class="table-container">
+    <table id="recordTable" class="table table-hover">
+      <thead>
+        <tr>
+          <th>编号</th><th>标题</th><th>发现日期</th><th>区域</th><th>等级</th><th>整改状态</th><th>责任人</th><th style="width:130px">操作</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <nav><ul id="recordPagination" class="pagination pagination-sm justify-content-end"></ul></nav>
+</div>
+
+<!-- 隐患新增/编辑 Modal -->
+<div class="modal fade" id="recordModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title" id="recordModalTitle">新增隐患记录</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form onsubmit="saveRecord(event)">
+        <div class="modal-body">
+          <input type="hidden" id="recordId">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label required">编号</label>
+              <input type="text" id="recordCode" class="form-control" readonly>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label required">发现日期</label>
+              <input type="date" id="recordFindDate" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label required">隐患等级</label>
+              <select id="recordLevel" class="form-select" required>
+                <option value="">请选择</option>
+                <option value="一般隐患">一般隐患</option>
+                <option value="重大隐患">重大隐患</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3 mt-3">
+            <label class="form-label required">隐患标题</label>
+            <input type="text" id="recordTitle" class="form-control" required placeholder="如：配电房灭火器过期">
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">所属区域</label>
+              <input type="text" id="recordArea" class="form-control" placeholder="如：主厂房">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">隐患类型</label>
+              <select id="recordType" class="form-select">
+                <option value="">请选择</option>
+                <option value="基础管理类">基础管理类</option>
+                <option value="现场管理类">现场管理类</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3 mt-3">
+            <label class="form-label">隐患描述</label>
+            <textarea id="recordDescription" class="form-control" rows="2" placeholder="详细描述隐患情况..."></textarea>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">发现人</label>
+              <input type="text" id="recordFinder" class="form-control" placeholder="发现人姓名">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">整改责任人</label>
+              <input type="text" id="recordRectificationPerson" class="form-control" placeholder="整改责任人">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">关联排查计划</label>
+              <select id="recordPlanId" class="form-select">
+                <option value="">请选择(可选)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row g-3 mt-1">
+            <div class="col-md-6">
+              <label class="form-label">关联危险源</label>
+              <select id="recordSourceId" class="form-select">
+                <option value="">请选择(可选)</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">整改状态</label>
+              <select id="recordRectificationStatus" class="form-select">
+                <option value="pending">待整改</option>
+                <option value="rectifying">整改中</option>
+                <option value="pending_check">待验收</option>
+                <option value="done">已闭环</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary btn-sm">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 整改/验收 Modal -->
+<div class="modal fade" id="rectifyModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title"><i class="bi bi-check2-square me-2"></i>整改与验收</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form onsubmit="saveRectification(event)">
+        <div class="modal-body">
+          <input type="hidden" id="rectifyRecordId">
+          <div class="alert alert-secondary small" id="rectifyRecordInfo"></div>
+
+          <h6 class="mb-2">整改信息</h6>
+          <div class="mb-3">
+            <label class="form-label">整改措施</label>
+            <textarea id="rectifyMeasure" class="form-control" rows="2" placeholder="描述整改措施..."></textarea>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">整改责任人</label>
+              <input type="text" id="rectifyPerson" class="form-control">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">计划完成日期</label>
+              <input type="date" id="rectifyPlanDate" class="form-control">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">状态流转</label>
+              <select id="rectifyStatus" class="form-select" onchange="document.getElementById('checkArea').classList.toggle('d-none', this.value !== 'pending_check')">
+                <option value="pending">待整改</option>
+                <option value="rectifying">整改中</option>
+                <option value="pending_check">整改完成 → 待验收</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 验收区 -->
+          <div id="checkArea" class="mt-3 p-3 border rounded d-none">
+            <h6 class="mb-2 text-success"><i class="bi bi-check-circle me-1"></i>验收</h6>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label">验收人</label>
+                <input type="text" id="checkInspector" class="form-control form-control-sm" value="管理员">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label required">验收结论</label>
+                <select id="checkResult" class="form-select form-select-sm">
+                  <option value="">请选择</option>
+                  <option value="pass">合格 - 通过验收</option>
+                  <option value="fail">不合格 - 退回整改</option>
+                </select>
+              </div>
+            </div>
+            <div class="mt-2">
+              <label class="form-label">验收意见</label>
+              <input type="text" id="checkRemark" class="form-control form-control-sm" placeholder="验收意见备注">
+            </div>
+            <div class="mt-2">
+              <button type="button" class="btn btn-success btn-sm" onclick="submitCheck()">
+                <i class="bi bi-check-lg"></i> 提交验收
+              </button>
+            </div>
+          </div>
+
+          <!-- 整改历史 -->
+          <div class="mt-3">
+            <h6 class="mb-2">整改历史</h6>
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>措施</th><th>责任人</th><th>计划日期</th><th>完成日期</th><th>结果</th>
+                  </tr>
+                </thead>
+                <tbody id="rectifyHistoryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary btn-sm">保存整改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

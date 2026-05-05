@@ -1,0 +1,116 @@
+<!-- 风险评估 (LEC) -->
+<div class="page-header">
+  <h5><i class="bi bi-bar-chart-steps me-2"></i>风险评估 (LEC法)</h5>
+</div>
+
+<div class="page-section">
+  <div class="search-bar">
+    <input type="text" id="assessKeyword" class="form-control form-control-sm" placeholder="搜索名称/编号..." style="width:200px" oninput="searchAssess()">
+    <select id="filterAssessPoint" class="form-select form-select-sm" onchange="filterAssess()">
+      <option value="">全部风险点</option>
+    </select>
+    <select id="filterAssessLevel" class="form-select form-select-sm" onchange="filterAssess()">
+      <option value="">全部风险等级</option>
+    </select>
+  </div>
+
+  <div class="table-container">
+    <table id="assessTable" class="table table-hover">
+      <thead>
+        <tr>
+          <th>编号</th><th>名称</th><th>风险点</th><th>事故类型</th><th>风险等级</th><th>D值</th><th>最近评估</th><th style="width:110px">操作</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <nav><ul id="assessPagination" class="pagination pagination-sm justify-content-end"></ul></nav>
+</div>
+
+<!-- 评估 Modal -->
+<div class="modal fade" id="assessModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title"><i class="bi bi-clipboard-check me-2"></i>LEC 风险评估</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form onsubmit="saveAssessment(event)">
+        <div class="modal-body">
+          <input type="hidden" id="assessSourceId">
+          <div class="alert alert-info small mb-3" id="assessSourceInfo"></div>
+
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label required">L - 事故发生的可能性</label>
+              <select id="lValue" class="form-select" onchange="onLChange()" required></select>
+              <small class="text-muted" id="lDesc"></small>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label required">E - 暴露于危险环境的频繁程度</label>
+              <select id="eValue" class="form-select" onchange="onEChange()" required></select>
+              <small class="text-muted" id="eDesc"></small>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label required">C - 发生事故可能产生的后果</label>
+              <select id="cValue" class="form-select" onchange="onCChange()" required></select>
+              <small class="text-muted" id="cDesc"></small>
+            </div>
+          </div>
+
+          <!-- 计算结果 -->
+          <div id="resultPanel" class="mt-3 p-3 bg-light rounded d-none">
+            <div class="row text-center">
+              <div class="col-4">
+                <div class="detail-label">风险值 D = L × E × C</div>
+                <div class="fs-4 fw-bold text-primary" id="dValueDisplay">-</div>
+              </div>
+              <div class="col-4">
+                <div class="detail-label">风险等级</div>
+                <div class="fs-5" id="riskLevelDisplay">-</div>
+              </div>
+              <div class="col-4">
+                <div class="detail-label">建议管控层级</div>
+                <div class="fs-5 fw-bold" id="controlLevelDisplay">-</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <label class="form-label">评估人</label>
+            <input type="text" id="assessor" class="form-control form-control-sm" style="width:200px" placeholder="评估人姓名" value="管理员">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary btn-sm">保存评估</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 评估历史 Modal -->
+<div class="modal fade" id="historyModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title"><i class="bi bi-clock-history me-2"></i>评估历史 - <span id="historySourceName"></span></h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>日期</th><th>L</th><th>E</th><th>C</th><th>D值</th><th>风险等级</th><th>管控层级</th><th>评估人</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

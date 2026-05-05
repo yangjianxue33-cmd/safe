@@ -1,0 +1,246 @@
+<!-- 系统设置 -->
+<div class="page-header">
+  <h5><i class="bi bi-gear me-2"></i>系统设置</h5>
+</div>
+
+<div class="row g-3">
+  <!-- 企业信息 -->
+  <div class="col-md-6">
+    <div class="page-section">
+      <h6 class="mb-3"><i class="bi bi-building me-2"></i>企业信息</h6>
+      <div class="mb-3">
+        <label class="form-label">企业名称</label>
+        <input type="text" id="companyName" class="form-control" placeholder="请输入企业名称">
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="saveCompanyInfo()">保存</button>
+    </div>
+  </div>
+
+  <!-- 部门管理 -->
+  <div class="col-md-6">
+    <div class="page-section">
+      <h6 class="mb-3"><i class="bi bi-diagram-3 me-2"></i>部门管理</h6>
+      <div class="d-flex gap-2 mb-3">
+        <input type="text" id="newDeptName" class="form-control form-control-sm" placeholder="新部门名称">
+        <button class="btn btn-primary btn-sm" onclick="addDept()">
+          <i class="bi bi-plus-lg"></i> 添加
+        </button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm">
+          <thead><tr><th>部门名称</th><th style="width:80px">操作</th></tr></thead>
+          <tbody id="deptTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 用户管理 -->
+  <div class="col-md-6">
+    <div class="page-section">
+      <h6 class="mb-3"><i class="bi bi-people me-2"></i>用户管理</h6>
+      <div class="row g-2 mb-3">
+        <div class="col-5">
+          <input type="text" id="newUsername" class="form-control form-control-sm" placeholder="用户名">
+        </div>
+        <div class="col-4">
+          <select id="newUserRole" class="form-select form-select-sm">
+            <option value="管理员">管理员</option>
+            <option value="安全员">安全员</option>
+            <option value="普通用户">普通用户</option>
+          </select>
+        </div>
+        <div class="col-3">
+          <button class="btn btn-primary btn-sm w-100" onclick="addUser()">
+            <i class="bi bi-plus-lg"></i> 添加
+          </button>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm">
+          <thead><tr><th>用户名</th><th>角色</th><th style="width:80px">操作</th></tr></thead>
+          <tbody id="userTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 数据管理 -->
+  <div class="col-md-6">
+    <div class="page-section">
+      <h6 class="mb-3"><i class="bi bi-database me-2"></i>数据管理</h6>
+      <div class="d-flex flex-column gap-2">
+        <button class="btn btn-outline-primary btn-sm" onclick="exportData()">
+          <i class="bi bi-download me-1"></i>备份数据 (JSON)
+        </button>
+        <button class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('importFile').click()">
+          <i class="bi bi-upload me-1"></i>还原数据 (JSON)
+        </button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+        <hr>
+        <button class="btn btn-outline-success btn-sm" onclick="exportExcel()">
+          <i class="bi bi-file-earmark-spreadsheet me-1"></i>导出Excel报表
+        </button>
+        <button class="btn btn-outline-danger btn-sm" onclick="clearAllData()">
+          <i class="bi bi-exclamation-triangle me-1"></i>清空所有数据
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+async function loadSettings() {
+  const depts = await db.departments.toArray();
+  document.getElementById('deptTableBody').innerHTML = depts.map(d => `
+    <tr>
+      <td>${escapeHtml(d.name)}</td>
+      <td><button class="btn btn-sm btn-outline-danger" onclick="deleteDept(${d.id})"><i class="bi bi-trash"></i></button></td>
+    </tr>
+  `).join('');
+
+  const users = await db.users.toArray();
+  document.getElementById('userTableBody').innerHTML = users.map(u => `
+    <tr>
+      <td>${escapeHtml(u.username)}</td>
+      <td><span class="badge bg-secondary">${escapeHtml(u.role)}</span></td>
+      <td>
+        ${u.username !== 'admin' ? `<button class="btn btn-sm btn-outline-danger" onclick="deleteUser(${u.id})"><i class="bi bi-trash"></i></button>` : ''}
+      </td>
+    </tr>
+  `).join('');
+
+  // 加载企业名称
+  const val = localStorage.getItem('companyName');
+  if (val) document.getElementById('companyName').value = val;
+}
+
+function saveCompanyInfo() {
+  const name = document.getElementById('companyName').value;
+  localStorage.setItem('companyName', name);
+  alert('企业信息已保存');
+}
+
+async function addDept() {
+  const name = document.getElementById('newDeptName').value.trim();
+  if (!name) return;
+  await db.departments.add({ name: name, parentId: null });
+  document.getElementById('newDeptName').value = '';
+  loadSettings();
+}
+
+async function deleteDept(id) {
+  if (!confirm('确定删除该部门吗？')) return;
+  await db.departments.delete(id);
+  loadSettings();
+}
+
+async function addUser() {
+  const username = document.getElementById('newUsername').value.trim();
+  const role = document.getElementById('newUserRole').value;
+  if (!username) return;
+  const exists = await db.users.where('username').equals(username).count();
+  if (exists > 0) { alert('用户名已存在'); return; }
+  await db.users.add({ username, role });
+  document.getElementById('newUsername').value = '';
+  loadSettings();
+}
+
+async function deleteUser(id) {
+  if (!confirm('确定删除该用户吗？')) return;
+  await db.users.delete(id);
+  loadSettings();
+}
+
+async function exportData() {
+  const data = {
+    hazardPoints: await db.hazardPoints.toArray(),
+    hazardSources: await db.hazardSources.toArray(),
+    riskAssessments: await db.riskAssessments.toArray(),
+    controlMeasures: await db.controlMeasures.toArray(),
+    inspectionPlans: await db.inspectionPlans.toArray(),
+    inspectionRecords: await db.inspectionRecords.toArray(),
+    rectifications: await db.rectifications.toArray(),
+    alerts: await db.alerts.toArray(),
+    departments: await db.departments.toArray(),
+    users: await db.users.toArray(),
+    exportedAt: dayjs().format('YYYY-MM-DD HH:mm:ss')
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `safe-backup-${dayjs().format('YYYYMMDD-HHmmss')}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (!confirm('导入数据将覆盖现有数据，确定继续？')) return;
+
+  const text = await file.text();
+  const data = JSON.parse(text);
+
+  // 清空并重新导入
+  for (const table of db.tables) {
+    await table.clear();
+  }
+
+  for (const [tableName, rows] of Object.entries(data)) {
+    if (tableName === 'exportedAt') continue;
+    if (db[tableName] && rows.length > 0) {
+      await db[tableName].bulkAdd(rows);
+    }
+  }
+
+  alert('数据还原完成');
+  location.reload();
+}
+
+async function exportExcel() {
+  const wb = XLSX.utils.book_new();
+
+  // 风险点
+  const points = await db.hazardPoints.toArray();
+  const pointsWs = XLSX.utils.json_to_sheet(points.map(p => ({
+    '编号': p.code, '名称': p.name, '区域': p.area, '类型': p.type, '责任部门': p.department
+  })));
+  XLSX.utils.book_append_sheet(wb, pointsWs, '风险点');
+
+  // 危险源
+  const sources = await db.hazardSources.toArray();
+  const pointsMap = {};
+  (await db.hazardPoints.toArray()).forEach(p => { pointsMap[p.id] = p.name; });
+  const sourcesWs = XLSX.utils.json_to_sheet(sources.map(s => ({
+    '编号': s.code, '名称': s.name, '所属风险点': pointsMap[s.pointId] || '', '事故类型': s.accidentType, '风险等级': s.riskLevel
+  })));
+  XLSX.utils.book_append_sheet(wb, sourcesWs, '危险源');
+
+  // 隐患
+  const records = await db.inspectionRecords.toArray();
+  const recordsWs = XLSX.utils.json_to_sheet(records.map(r => ({
+    '编号': r.code, '标题': r.title, '发现日期': r.findDate, '区域': r.area, '等级': r.level, '状态': r.rectificationStatus
+  })));
+  XLSX.utils.book_append_sheet(wb, recordsWs, '隐患台账');
+
+  XLSX.writeFile(wb, `安全数据报表-${dayjs().format('YYYYMMDD')}.xlsx`);
+}
+
+async function clearAllData() {
+  if (!confirm('此操作将清空所有数据且不可恢复！\n\n确定要继续吗？')) return;
+  if (!confirm('再次确认：清空所有数据？')) return;
+
+  for (const table of db.tables) {
+    await table.clear();
+  }
+  await initDefaultData();
+  alert('数据已清空，已恢复初始示例数据');
+  location.reload();
+}
+
+function initSettings() {
+  loadSettings();
+}
+</script>
