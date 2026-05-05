@@ -1,1 +1,37 @@
 .DS_Store
+Thumbs.db
+
+# 浏览器 IndexedDB 数据（本地开发/测试时可选忽略）
+# 实际运行时数据在浏览器本地，不在项目目录中
+
+# Excel/PDF 等导出的临时文件
+*.xlsx
+*.pdf
+*.csv
+
+# 备份文件
+*.bak
+*.backup
+*-backup-*.json
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+
+# Node.js（如果未来引入构建工具）
+node_modules/
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+package-lock.json
+
+# 其他
+*.log
+temp/
+tmp/
