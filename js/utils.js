@@ -14,6 +14,24 @@ const RISK_LEVELS = {
   blue:   { name: '低风险',   color: 'blue',   minD: 0 }
 };
 
+/* ===== 统一状态/类型映射 ===== */
+const STATUS_MAP = {
+  plan: { active: '进行中', done: '已完成', overdue: '已过期' },
+  record: { pending: '待整改', rectifying: '整改中', pending_check: '待验收', done: '已闭环' },
+  control: { pending: '待实施', doing: '实施中', done: '已完成' },
+  alert: { measure_overdue: '措施逾期', major_hazard: '重大隐患', pending_check: '待验收', overdue: '超期预警' }
+};
+
+const FREQ_MAP = { daily: '每日', weekly: '每周', monthly: '每月', quarterly: '每季', yearly: '每年' };
+
+const TYPE_MAP = {
+  engineering: '工程技术', management: '管理措施', training: '教育培训', ppe: '个体防护', emergency: '应急处置'
+};
+
+const ALERT_TYPE_MAP = {
+  measure_overdue: '措施逾期', major_hazard: '重大隐患', pending_check: '待验收', overdue: '超期预警'
+};
+
 /* ===== 日期格式化 ===== */
 function formatDate(date) {
   if (!date) return '-';
@@ -32,12 +50,10 @@ function now() {
 /* ===== 风险值计算 ===== */
 function calcRiskLevel(L, E, C) {
   const D = L * E * C;
-  let level, color;
-  if (D >= 320)       { level = '重大风险'; color = 'red'; }
-  else if (D >= 160)  { level = '较大风险'; color = 'orange'; }
-  else if (D >= 70)   { level = '一般风险'; color = 'yellow'; }
-  else                { level = '低风险';   color = 'blue'; }
-  return { D, level, color };
+  if (D >= RISK_LEVELS.red.minD)    return { D, level: RISK_LEVELS.red.name, color: RISK_LEVELS.red.color };
+  if (D >= RISK_LEVELS.orange.minD) return { D, level: RISK_LEVELS.orange.name, color: RISK_LEVELS.orange.color };
+  if (D >= RISK_LEVELS.yellow.minD) return { D, level: RISK_LEVELS.yellow.name, color: RISK_LEVELS.yellow.color };
+  return { D, level: RISK_LEVELS.blue.name, color: RISK_LEVELS.blue.color };
 }
 
 /* ===== 风险等级标签 HTML ===== */
@@ -116,6 +132,39 @@ function showToast(message, type = 'success') {
   el.querySelector('.toast-body').textContent = message;
   el.querySelector('.toast-header').style.borderLeft = `4px solid ${colors[type]}`;
   new bootstrap.Toast(el).show();
+}
+
+/* ===== 通用分页渲染 ===== */
+function renderPagination(containerId, currentPage, totalPages, goFn) {
+  const p = document.getElementById(containerId);
+  if (!p) return;
+  if (totalPages <= 1) { p.innerHTML = ''; return; }
+  let html = '';
+  html += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+    <a class="page-link" href="#" onclick="${goFn}(${currentPage - 1})">上一页</a></li>`;
+  for (let i = 1; i <= totalPages; i++) {
+    html += `<li class="page-item ${i === currentPage ? 'active' : ''}">
+      <a class="page-link" href="#" onclick="${goFn}(${i})">${i}</a></li>`;
+  }
+  html += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+    <a class="page-link" href="#" onclick="${goFn}(${currentPage + 1})">下一页</a></li>`;
+  p.innerHTML = html;
+}
+
+/* ===== 表单序列化 ===== */
+function serializeForm(formId) {
+  const form = document.getElementById(formId);
+  if (!form) return {};
+  const data = {};
+  new FormData(form).forEach((value, key) => {
+    if (data[key] !== undefined) {
+      if (!Array.isArray(data[key])) data[key] = [data[key]];
+      data[key].push(value);
+    } else {
+      data[key] = value;
+    }
+  });
+  return data;
 }
 
 /* ===== HTML 转义 ===== */

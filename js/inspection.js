@@ -31,7 +31,6 @@ async function loadPlans() {
 function renderPlanTable(data) {
   const tbody = document.querySelector('#planTable tbody');
   if (!tbody) return;
-  const freqMap = { daily: '每日', weekly: '每周', monthly: '每月', quarterly: '每季', yearly: '每年' };
   const statusMap = {
     active: '<span class="badge bg-success">进行中</span>',
     done: '<span class="badge bg-secondary">已完成</span>',
@@ -47,7 +46,7 @@ function renderPlanTable(data) {
     <tr class="${p.status === 'overdue' ? 'table-danger' : ''}">
       <td>${escapeHtml(p.name)}</td>
       <td>${escapeHtml(p.scope || '-')}</td>
-      <td>${freqMap[p.frequency] || p.frequency}</td>
+      <td>${FREQ_MAP[p.frequency] || p.frequency}</td>
       <td>${escapeHtml(p.inspector || '-')}</td>
       <td>${formatDate(p.planDate)}</td>
       <td>${statusMap[p.status] || '-'}</td>
@@ -64,19 +63,7 @@ function renderPlanTable(data) {
 }
 
 function renderPlanPagination(totalPages) {
-  const p = document.getElementById('planPagination');
-  if (!p) return;
-  if (totalPages <= 1) { p.innerHTML = ''; return; }
-  let html = '';
-  html += `<li class="page-item ${planPage === 1 ? 'disabled' : ''}">
-    <a class="page-link" href="#" onclick="goPlanPage(${planPage - 1})">上一页</a></li>`;
-  for (let i = 1; i <= totalPages; i++) {
-    html += `<li class="page-item ${i === planPage ? 'active' : ''}">
-      <a class="page-link" href="#" onclick="goPlanPage(${i})">${i}</a></li>`;
-  }
-  html += `<li class="page-item ${planPage === totalPages ? 'disabled' : ''}">
-    <a class="page-link" href="#" onclick="goPlanPage(${planPage + 1})">下一页</a></li>`;
-  p.innerHTML = html;
+  renderPagination('planPagination', planPage, totalPages, 'goPlanPage');
 }
 
 function goPlanPage(page) { planPage = page; loadPlans(); }
@@ -228,19 +215,7 @@ function renderRecordTable(data) {
 }
 
 function renderRecordPagination(totalPages) {
-  const p = document.getElementById('recordPagination');
-  if (!p) return;
-  if (totalPages <= 1) { p.innerHTML = ''; return; }
-  let html = '';
-  html += `<li class="page-item ${recordPage === 1 ? 'disabled' : ''}">
-    <a class="page-link" href="#" onclick="goRecordPage(${recordPage - 1})">上一页</a></li>`;
-  for (let i = 1; i <= totalPages; i++) {
-    html += `<li class="page-item ${i === recordPage ? 'active' : ''}">
-      <a class="page-link" href="#" onclick="goRecordPage(${i})">${i}</a></li>`;
-  }
-  html += `<li class="page-item ${recordPage === totalPages ? 'disabled' : ''}">
-    <a class="page-link" href="#" onclick="goRecordPage(${recordPage + 1})">下一页</a></li>`;
-  p.innerHTML = html;
+  renderPagination('recordPagination', recordPage, totalPages, 'goRecordPage');
 }
 
 function goRecordPage(page) { recordPage = page; loadRecords(); }
@@ -533,13 +508,6 @@ function renderAlertTable(data) {
   const tbody = document.querySelector('#alertTable tbody');
   if (!tbody) return;
 
-  const typeMap = {
-    'measure_overdue': '措施逾期',
-    'major_hazard': '重大隐患',
-    'pending_check': '待验收',
-    'overdue': '超期预警'
-  };
-
   if (data.length === 0) {
     tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">暂无预警</td></tr>';
     return;
@@ -549,7 +517,7 @@ function renderAlertTable(data) {
     <tr class="${a.isRead === 0 ? 'fw-bold' : ''}">
       <td>
         <span class="badge ${a.level === 'danger' ? 'bg-danger' : a.level === 'warning' ? 'bg-warning text-dark' : 'bg-info'}">
-          ${typeMap[a.type] || a.type}
+          ${ALERT_TYPE_MAP[a.type] || a.type}
         </span>
       </td>
       <td>${escapeHtml(a.title)}</td>
@@ -564,19 +532,7 @@ function renderAlertTable(data) {
 }
 
 function renderAlertPagination(totalPages) {
-  const p = document.getElementById('alertPagination');
-  if (!p) return;
-  if (totalPages <= 1) { p.innerHTML = ''; return; }
-  let html = '';
-  html += `<li class="page-item ${alertPage === 1 ? 'disabled' : ''}">
-    <a class="page-link" href="#" onclick="goAlertPage(${alertPage - 1})">上一页</a></li>`;
-  for (let i = 1; i <= totalPages; i++) {
-    html += `<li class="page-item ${i === alertPage ? 'active' : ''}">
-      <a class="page-link" href="#" onclick="goAlertPage(${i})">${i}</a></li>`;
-  }
-  html += `<li class="page-item ${alertPage === totalPages ? 'disabled' : ''}">
-    <a class="page-link" href="#" onclick="goAlertPage(${alertPage + 1})">下一页</a></li>`;
-  p.innerHTML = html;
+  renderPagination('alertPagination', alertPage, totalPages, 'goAlertPage');
 }
 
 function goAlertPage(page) { alertPage = page; loadAlerts(); }

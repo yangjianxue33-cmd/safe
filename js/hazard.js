@@ -66,22 +66,7 @@ function renderPointsTable(data) {
 }
 
 function renderPointsPagination(totalPages) {
-  const pagination = document.getElementById('pointsPagination');
-  if (!pagination) return;
-  if (totalPages <= 1) {
-    pagination.innerHTML = '';
-    return;
-  }
-  let html = '';
-  html += `<li class="page-item ${pointsPage === 1 ? 'disabled' : ''}">
-    <a class="page-link" href="#" onclick="goPointsPage(${pointsPage - 1})">上一页</a></li>`;
-  for (let i = 1; i <= totalPages; i++) {
-    html += `<li class="page-item ${i === pointsPage ? 'active' : ''}">
-      <a class="page-link" href="#" onclick="goPointsPage(${i})">${i}</a></li>`;
-  }
-  html += `<li class="page-item ${pointsPage === totalPages ? 'disabled' : ''}">
-    <a class="page-link" href="#" onclick="goPointsPage(${pointsPage + 1})">下一页</a></li>`;
-  pagination.innerHTML = html;
+  renderPagination('pointsPagination', pointsPage, totalPages, 'goPointsPage');
 }
 
 function goPointsPage(page) {
@@ -215,9 +200,16 @@ async function loadSources() {
   const pointMap = {};
   points.forEach(p => { pointMap[p.id] = p; });
 
-  // 补充最新评估结果
-  const enriched = await Promise.all(data.map(async s => {
-    const assessments = await db.riskAssessments.where({ sourceId: s.id }).toArray();
+  // 批量获取所有评估记录（避免 N+1）
+  const allAssessments = await db.riskAssessments.toArray();
+  const assessmentsBySource = {};
+  allAssessments.forEach(a => {
+    if (!assessmentsBySource[a.sourceId]) assessmentsBySource[a.sourceId] = [];
+    assessmentsBySource[a.sourceId].push(a);
+  });
+
+  const enriched = data.map(s => {
+    const assessments = assessmentsBySource[s.id] || [];
     const latestAssess = assessments.length > 0 ? assessments[assessments.length - 1] : null;
     return {
       ...s,
@@ -225,7 +217,7 @@ async function loadSources() {
       riskLevel: latestAssess ? latestAssess.riskLevel : (s.riskLevel || ''),
       dValue: latestAssess ? latestAssess.dValue : null
     };
-  }));
+  });
 
   renderSourcesTable(enriched);
   renderSourcesPagination(totalPages);
@@ -261,22 +253,7 @@ function renderSourcesTable(data) {
 }
 
 function renderSourcesPagination(totalPages) {
-  const pagination = document.getElementById('sourcesPagination');
-  if (!pagination) return;
-  if (totalPages <= 1) {
-    pagination.innerHTML = '';
-    return;
-  }
-  let html = '';
-  html += `<li class="page-item ${sourcesPage === 1 ? 'disabled' : ''}">
-    <a class="page-link" href="#" onclick="goSourcesPage(${sourcesPage - 1})">上一页</a></li>`;
-  for (let i = 1; i <= totalPages; i++) {
-    html += `<li class="page-item ${i === sourcesPage ? 'active' : ''}">
-      <a class="page-link" href="#" onclick="goSourcesPage(${i})">${i}</a></li>`;
-  }
-  html += `<li class="page-item ${sourcesPage === totalPages ? 'disabled' : ''}">
-    <a class="page-link" href="#" onclick="goSourcesPage(${sourcesPage + 1})">下一页</a></li>`;
-  pagination.innerHTML = html;
+  renderPagination('sourcesPagination', sourcesPage, totalPages, 'goSourcesPage');
 }
 
 function goSourcesPage(page) {

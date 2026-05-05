@@ -3,7 +3,8 @@ class HashRouter {
   constructor() {
     this.routes = {};
     this.beforeHooks = [];
-    window.addEventListener('hashchange', () => this.resolve());
+    this._hashChangeHandler = () => this.resolve();
+    window.addEventListener('hashchange', this._hashChangeHandler);
   }
 
   register(hash, handler) {
@@ -37,6 +38,10 @@ class HashRouter {
 
   navigate(hash) {
     location.hash = hash;
+  }
+
+  destroy() {
+    window.removeEventListener('hashchange', this._hashChangeHandler);
   }
 }
 

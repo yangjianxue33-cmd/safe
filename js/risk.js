@@ -34,17 +34,25 @@ const C_OPTIONS = [
 ];
 
 async function loadAssessList() {
-  const sources = await db.hazardSources.toArray();
-  const points = await db.hazardPoints.toArray();
+  const [sources, points, allAssessments] = await Promise.all([
+    db.hazardSources.toArray(),
+    db.hazardPoints.toArray(),
+    db.riskAssessments.toArray()
+  ]);
   const pointMap = {};
   points.forEach(p => { pointMap[p.id] = p; });
 
+  // 按 sourceId 分组评估记录
+  const assessmentsBySource = {};
+  allAssessments.forEach(a => {
+    if (!assessmentsBySource[a.sourceId]) assessmentsBySource[a.sourceId] = [];
+    assessmentsBySource[a.sourceId].push(a);
+  });
+
   // 获取每个危险源的最新评估
-  const enriched = await Promise.all(sources.map(async s => {
-    const assessments = await db.riskAssessments
-      .where('sourceId').equals(s.id)
-      .reverse()
-      .sortBy('assessDate');
+  const enriched = sources.map(s => {
+    const assessments = assessmentsBySource[s.id] || [];
+    assessments.sort((a, b) => b.assessDate.localeCompare(a.assessDate));
     const latest = assessments.length > 0 ? assessments[0] : null;
     return {
       id: s.id,
@@ -57,14 +65,12 @@ async function loadAssessList() {
       assessDate: latest ? latest.assessDate : null,
       assessCount: assessments.length
     };
-  }));
+  });
 
   // 筛选
   let filtered = enriched;
   if (assessFilter.pointId) {
-    const sourcesWithPoint = await db.hazardSources.where('pointId').equals(parseInt(assessFilter.pointId)).toArray();
-    const ids = new Set(sourcesWithPoint.map(s => s.id));
-    filtered = filtered.filter(s => ids.has(s.id));
+    filtered = filtered.filter(s => s.pointId === parseInt(assessFilter.pointId));
   }
   if (assessFilter.riskLevel) {
     filtered = filtered.filter(s => s.riskLevel === assessFilter.riskLevel);
@@ -115,19 +121,7 @@ function renderAssessTable(data) {
 }
 
 function renderAssessPagination(totalPages) {
-  const p = document.getElementById('assessPagination');
-  if (!p) return;
-  if (totalPages <= 1) { p.innerHTML = ''; return; }
-  let html = '';
-  html += `<li class="page-item ${assessPage === 1 ? 'disabled' : ''}">
-    <a class="page-link" href="#" onclick="goAssessPage(${assessPage - 1})">上一页</a></li>`;
-  for (let i = 1; i <= totalPages; i++) {
-    html += `<li class="page-item ${i === assessPage ? 'active' : ''}">
-      <a class="page-link" href="#" onclick="goAssessPage(${i})">${i}</a></li>`;
-  }
-  html += `<li class="page-item ${assessPage === totalPages ? 'disabled' : ''}">
-    <a class="page-link" href="#" onclick="goAssessPage(${assessPage + 1})">下一页</a></li>`;
-  p.innerHTML = html;
+  renderPagination('assessPagination', assessPage, totalPages, 'goAssessPage');
 }
 
 function goAssessPage(page) { assessPage = page; loadAssessList(); }
@@ -336,10 +330,6 @@ function renderControlTable(data) {
     'doing': '<span class="badge bg-warning text-dark">实施中</span>',
     'done': '<span class="badge bg-success">已完成</span>'
   };
-  const typeMap = {
-    'engineering': '工程技术', 'management': '管理措施',
-    'training': '教育培训', 'ppe': '个体防护', 'emergency': '应急处置'
-  };
 
   if (data.length === 0) {
     tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">暂无管控措施</td></tr>';
@@ -351,7 +341,7 @@ function renderControlTable(data) {
       <td>${escapeHtml(m.sourceCode)}</td>
       <td>${escapeHtml(m.sourceName)}</td>
       <td class="text-wrap" style="max-width:250px">${escapeHtml(m.content)}</td>
-      <td>${typeMap[m.type] || m.type || '-'}</td>
+      <td>${TYPE_MAP[m.type] || m.type || '-'}</td>
       <td><span class="badge bg-light text-dark">${escapeHtml(m.level || '-')}</span></td>
       <td>${escapeHtml(m.responsiblePerson || '-')}</td>
       <td>${statusMap[m.status] || '-'}</td>
@@ -368,19 +358,7 @@ function renderControlTable(data) {
 }
 
 function renderControlPagination(totalPages) {
-  const p = document.getElementById('controlPagination');
-  if (!p) return;
-  if (totalPages <= 1) { p.innerHTML = ''; return; }
-  let html = '';
-  html += `<li class="page-item ${controlPage === 1 ? 'disabled' : ''}">
-    <a class="page-link" href="#" onclick="goControlPage(${controlPage - 1})">上一页</a></li>`;
-  for (let i = 1; i <= totalPages; i++) {
-    html += `<li class="page-item ${i === controlPage ? 'active' : ''}">
-      <a class="page-link" href="#" onclick="goControlPage(${i})">${i}</a></li>`;
-  }
-  html += `<li class="page-item ${controlPage === totalPages ? 'disabled' : ''}">
-    <a class="page-link" href="#" onclick="goControlPage(${controlPage + 1})">下一页</a></li>`;
-  p.innerHTML = html;
+  renderPagination('controlPagination', controlPage, totalPages, 'goControlPage');
 }
 
 function goControlPage(page) { controlPage = page; loadControls(); }
